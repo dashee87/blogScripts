@@ -1,0 +1,48 @@
+version: '3.8'
+
+services:
+  backend:
+    build: ./backend
+    container_name: chat-nlp-backend
+    restart: unless-stopped
+    ports:
+      - '3001:3001'
+    env_file:
+      - .env
+    depends_on:
+      - postgres
+    networks:
+      - chat-network
+
+  frontend:
+    build: ./frontend
+    container_name: chat-nlp-frontend
+    restart: unless-stopped
+    ports:
+      - '3000:80'
+    depends_on:
+      - backend
+    networks:
+      - chat-network
+
+  postgres:
+    image: postgres:15-alpine
+    container_name: chat-nlp-db
+    restart: unless-stopped
+    environment:
+      POSTGRES_DB: ${DB_NAME:-chat_nlp}
+      POSTGRES_USER: ${DB_USER:-postgres}
+      POSTGRES_PASSWORD: ${DB_PASSWORD:-changeme}
+    volumes:
+      - pgdata:/var/lib/postgresql/data
+    ports:
+      - '5432:5432'
+    networks:
+      - chat-network
+
+volumes:
+  pgdata:
+
+networks:
+  chat-network:
+    driver: bridge
